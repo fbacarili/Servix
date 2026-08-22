@@ -37,17 +37,29 @@ export async function upsertRepairItem(_prevState: ActionState, formData: FormDa
   }
 
   const quantity = Number(formData.get("quantity") ?? "1");
-  const chargedAmount = Number(formData.get("chargedAmount") ?? "0");
-  const costAmount = itemType === "part" ? Number(formData.get("costAmount") ?? "0") : 0;
 
   if (!Number.isFinite(quantity) || quantity <= 0) {
     return { error: "La cantidad debe ser mayor a cero." };
   }
-  if (!Number.isFinite(chargedAmount) || chargedAmount < 0) {
-    return { error: "El importe cobrado no es válido." };
-  }
-  if (!Number.isFinite(costAmount) || costAmount < 0) {
-    return { error: "El costo no es válido." };
+
+  // En repuestos, costo interno e importe cobrado son el mismo valor (no se
+  // trackea margen por línea) — el cliente carga un único campo "Costo" y
+  // ese valor se usa tanto para el costo interno como para el total
+  // cobrado. Mano de obra/otros solo tienen "Importe cobrado".
+  let costAmount = 0;
+  let chargedAmount = 0;
+
+  if (itemType === "part") {
+    costAmount = Number(formData.get("costAmount") ?? "0");
+    if (!Number.isFinite(costAmount) || costAmount < 0) {
+      return { error: "El costo no es válido." };
+    }
+    chargedAmount = costAmount;
+  } else {
+    chargedAmount = Number(formData.get("chargedAmount") ?? "0");
+    if (!Number.isFinite(chargedAmount) || chargedAmount < 0) {
+      return { error: "El importe cobrado no es válido." };
+    }
   }
 
   const payload = {

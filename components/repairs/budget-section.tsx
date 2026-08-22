@@ -29,6 +29,7 @@ export async function BudgetSection({
   const itemsList = items ?? [];
   const suppliersList = suppliers ?? [];
   const itemsTotal = itemsList.reduce((sum, item) => sum + item.charged_amount, 0);
+  const supplierNameById = new Map(suppliersList.map((supplier) => [supplier.id, supplier.name]));
 
   return (
     <div className="space-y-4">
@@ -55,8 +56,8 @@ export async function BudgetSection({
                 <TableHead>Concepto</TableHead>
                 <TableHead>Tipo</TableHead>
                 <TableHead>Cant.</TableHead>
-                <TableHead>Costo</TableHead>
-                <TableHead>Cobrado</TableHead>
+                <TableHead>Importe</TableHead>
+                <TableHead>Proveedor</TableHead>
                 <TableHead className="w-20" />
               </TableRow>
             </TableHeader>
@@ -66,8 +67,10 @@ export async function BudgetSection({
                   <TableCell>{item.description}</TableCell>
                   <TableCell>{REPAIR_ITEM_TYPE_LABELS[item.item_type as RepairItemType]}</TableCell>
                   <TableCell>{item.quantity}</TableCell>
-                  <TableCell>{item.item_type === "part" ? formatARS(item.cost_amount) : "—"}</TableCell>
                   <TableCell>{formatARS(item.charged_amount)}</TableCell>
+                  <TableCell>
+                    {item.item_type === "part" && item.supplier_id ? (supplierNameById.get(item.supplier_id) ?? "—") : "—"}
+                  </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
                       <BudgetItemDialog

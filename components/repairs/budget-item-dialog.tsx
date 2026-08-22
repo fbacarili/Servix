@@ -110,24 +110,9 @@ export function BudgetItemDialog({
                 required
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="chargedAmount">Importe cobrado</Label>
-              <Input
-                id="chargedAmount"
-                name="chargedAmount"
-                type="number"
-                step="0.01"
-                min="0"
-                defaultValue={item?.charged_amount ?? 0}
-                required
-              />
-            </div>
-          </div>
-
-          {itemType === "part" && (
-            <div className="grid grid-cols-2 gap-3">
+            {itemType === "part" ? (
               <div className="space-y-2">
-                <Label htmlFor="costAmount">Costo (interno)</Label>
+                <Label htmlFor="costAmount">Costo</Label>
                 <Input
                   id="costAmount"
                   name="costAmount"
@@ -135,23 +120,40 @@ export function BudgetItemDialog({
                   step="0.01"
                   min="0"
                   defaultValue={item?.cost_amount ?? 0}
+                  required
                 />
               </div>
+            ) : (
               <div className="space-y-2">
-                <Label htmlFor="supplierId">Proveedor</Label>
-                <Select name="supplierId" defaultValue={item?.supplier_id ?? undefined}>
-                  <SelectTrigger id="supplierId" className="w-full">
-                    <SelectValue placeholder="Sin proveedor" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {suppliers.map((supplier) => (
-                      <SelectItem key={supplier.id} value={supplier.id}>
-                        {supplier.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="chargedAmount">Importe cobrado</Label>
+                <Input
+                  id="chargedAmount"
+                  name="chargedAmount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  defaultValue={item?.charged_amount ?? 0}
+                  required
+                />
               </div>
+            )}
+          </div>
+
+          {itemType === "part" && (
+            <div className="space-y-2">
+              <Label htmlFor="supplierId">Proveedor</Label>
+              <Select name="supplierId" defaultValue={item?.supplier_id ?? undefined}>
+                <SelectTrigger id="supplierId" className="w-full">
+                  <SelectValue placeholder="Sin proveedor" />
+                </SelectTrigger>
+                <SelectContent>
+                  {suppliers.map((supplier) => (
+                    <SelectItem key={supplier.id} value={supplier.id}>
+                      {supplier.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
 
