@@ -13,12 +13,13 @@ export const WHATSAPP_TEMPLATE_LABELS: Record<WhatsAppTemplateKey, string> = {
 
 export const DEFAULT_WHATSAPP_TEMPLATES: Record<WhatsAppTemplateKey, string> = {
   budget:
-    "Hola {cliente}, te contactamos de {empresa}. El presupuesto para reparar tu {equipo} es de {total}. Quedamos a la espera de tu confirmación para realizar la reparación.",
+    "Hola {cliente}, te contactamos de {empresa}. El presupuesto para reparar tu {equipo} es de {total}. Trabajo a realizar: {trabajo}. Quedamos a la espera de tu confirmación para realizar la reparación.",
   ready: "Hola {cliente}, tu {equipo} ya está listo para retirar en {empresa}.",
   not_repaired: "Hola {cliente}, lamentablemente tu {equipo} no tiene reparación. Podés retirarlo en {empresa}.",
 };
 
-export const WHATSAPP_PLACEHOLDER_HELP = "Variables disponibles: {cliente}, {empresa}, {equipo}, {orden}, {total}";
+export const WHATSAPP_PLACEHOLDER_HELP =
+  "Variables disponibles: {cliente}, {empresa}, {equipo}, {orden}, {total}, {trabajo} (mano de obra cargada en el presupuesto)";
 
 export function getWhatsAppTemplates(
   stored: Record<string, unknown> | null | undefined,

@@ -82,12 +82,26 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
       repair.equipment_type_manual ||
       "equipo";
 
+    let workDescription = repair.declared_fault ?? "";
+    if (whatsappAction.key === "budget") {
+      const { data: laborItems } = await supabase
+        .from("repair_items")
+        .select("description")
+        .eq("repair_id", id)
+        .eq("item_type", "labor")
+        .order("created_at");
+
+      const laborDescription = (laborItems ?? []).map((item) => item.description).join(", ");
+      workDescription = laborDescription || (repair.declared_fault ?? "");
+    }
+
     whatsappMessage = renderWhatsAppTemplate(templates[whatsappAction.key], {
       cliente: repair.customers?.full_name ?? "",
       empresa: company?.trade_name || company?.name || "",
       equipo: deviceLabel,
       orden: repair.order_number ?? "",
       total: formatARS(repair.total_amount),
+      trabajo: workDescription,
     });
   }
 
