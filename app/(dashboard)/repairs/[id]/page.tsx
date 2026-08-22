@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/repairs/status-badge";
 import { StatusActionButton } from "@/components/repairs/status-action-button";
 import { BudgetSection } from "@/components/repairs/budget-section";
+import { PaymentsSection } from "@/components/repairs/payments-section";
 import { REPAIR_STATUS_LABELS, REPAIR_STATUS_TRANSITIONS, type RepairStatus } from "@/types/domain";
 
 function InfoRow({ label, value, className }: { label: string; value?: string | null; className?: string }) {
@@ -113,7 +114,12 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
           <CardTitle>Pagos</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">Se completa en la Fase 5.</p>
+          <PaymentsSection
+            repairId={repair.id}
+            totalAmount={repair.total_amount}
+            totalPaid={repair.total_paid}
+            balance={repair.balance ?? 0}
+          />
         </CardContent>
       </Card>
 
