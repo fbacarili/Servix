@@ -14,15 +14,22 @@ export default async function CashPage({
   const range: CashRange = rangeParam && isCashRange(rangeParam) ? rangeParam : "today";
   const { from, to } = getDateRange(range, fromParam, toParam);
 
+  // Los totales por método se calculan sobre esta misma lista, así que el
+  // límite tiene que ser generoso (no puede recortar silenciosamente el
+  // cálculo) — se pide uno de más para poder avisar si el período tiene
+  // más movimientos de los que se muestran.
+  const QUERY_LIMIT = 2000;
   const supabase = await createClient();
   const { data: payments } = await supabase
     .from("payments")
     .select("id, amount, payment_method, payment_date, repairs(order_number, customers(full_name))")
     .gte("payment_date", from.toISOString())
     .lte("payment_date", to.toISOString())
-    .order("payment_date", { ascending: false });
+    .order("payment_date", { ascending: false })
+    .limit(QUERY_LIMIT + 1);
 
-  const list = payments ?? [];
+  const truncated = (payments ?? []).length > QUERY_LIMIT;
+  const list = (payments ?? []).slice(0, QUERY_LIMIT);
   const totals = list.reduce(
     (acc, payment) => {
       const method = payment.payment_method as PaymentMethod;
@@ -38,6 +45,13 @@ export default async function CashPage({
       <h1 className="text-2xl font-semibold">Caja</h1>
 
       <CashFilters range={range} from={fromParam} to={toParam} />
+
+      {truncated && (
+        <p className="text-sm text-amber-600">
+          Este período tiene más de {QUERY_LIMIT} movimientos — los totales y el detalle solo consideran los primeros{" "}
+          {QUERY_LIMIT}. Acotá el rango de fechas para ver el total exacto.
+        </p>
+      )}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {(Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[]).map((method) => (

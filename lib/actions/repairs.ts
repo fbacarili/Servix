@@ -115,9 +115,9 @@ export async function createRepair(_prevState: ActionState, formData: FormData):
     .single();
 
   if (repairError || !repair) {
-    // La FK de customer_id no distingue "no existe" de "es de otra empresa"
-    // (RLS oculta ambos casos por igual) — el mensaje cubre los dos.
-    return { error: repairError?.message ?? "No se pudo crear la reparación. Verificá el cliente seleccionado." };
+    // El trigger validate_repair_references() rechaza (con mensaje propio)
+    // un customer_id/category_id que no pertenezca a esta empresa.
+    return { error: repairError?.message ?? "No se pudo crear la reparación." };
   }
 
   redirect(`/repairs/${repair.id}`);

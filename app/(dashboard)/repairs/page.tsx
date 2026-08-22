@@ -50,7 +50,8 @@ async function getRepairs(filters: Filters) {
     const { data: matchingCustomers } = await supabase
       .from("customers")
       .select("id")
-      .or(`full_name.ilike.%${safe}%,dni.ilike.%${safe}%,phone.ilike.%${safe}%`);
+      .or(`full_name.ilike.%${safe}%,dni.ilike.%${safe}%,phone.ilike.%${safe}%`)
+      .limit(500);
 
     const customerIds = (matchingCustomers ?? []).map((c) => c.id);
     const orParts = [`order_number.ilike.%${safe}%`];
