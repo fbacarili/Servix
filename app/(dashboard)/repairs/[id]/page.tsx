@@ -9,7 +9,14 @@ import { StatusActionButton } from "@/components/repairs/status-action-button";
 import { BudgetSection } from "@/components/repairs/budget-section";
 import { PaymentsSection } from "@/components/repairs/payments-section";
 import { WhatsAppButton } from "@/components/repairs/whatsapp-button";
-import { REPAIR_STATUS_LABELS, REPAIR_STATUS_TRANSITIONS, type RepairStatus } from "@/types/domain";
+import { DeliveryDialog } from "@/components/repairs/delivery-dialog";
+import {
+  REPAIR_STATUS_LABELS,
+  REPAIR_STATUS_TRANSITIONS,
+  TERMINAL_REPAIR_STATUSES,
+  type DeliveryType,
+  type RepairStatus,
+} from "@/types/domain";
 import { formatARS } from "@/lib/money";
 import { getWhatsAppTemplates, renderWhatsAppTemplate, type WhatsAppTemplateKey } from "@/lib/whatsapp";
 
@@ -17,6 +24,11 @@ const STATUS_WHATSAPP_ACTION: Partial<Record<RepairStatus, { key: WhatsAppTempla
   presupuesto: { key: "budget", label: "Enviar presupuesto por WhatsApp" },
   reparado: { key: "ready", label: "Avisar que está listo" },
   sin_reparacion: { key: "not_repaired", label: "Avisar que no tiene reparación" },
+};
+
+const DELIVERY_TARGETS: Partial<Record<RepairStatus, { deliveryType: DeliveryType; label: string }>> = {
+  retirado_y_reparado: { deliveryType: "retirado_reparado", label: "Registrar retiro y reparado" },
+  retirado_sin_reparacion: { deliveryType: "retirado_sin_reparacion", label: "Registrar retiro sin reparación" },
 };
 
 function InfoRow({ label, value, className }: { label: string; value?: string | null; className?: string }) {
@@ -93,9 +105,17 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
           <Button asChild variant="outline" size="sm">
             <Link href={`/repairs/${repair.id}/ticket`} target="_blank">
               <Printer className="size-4" />
-              Comprobante
+              Ticket de ingreso
             </Link>
           </Button>
+          {TERMINAL_REPAIR_STATUSES.includes(status) && (
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/repairs/${repair.id}/receipt`} target="_blank">
+                <Printer className="size-4" />
+                Comprobante de entrega
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -165,9 +185,24 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
             <CardTitle>Acciones</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
-            {nextStatuses.map((next) => (
-              <StatusActionButton key={next} repairId={repair.id} currentStatus={status} targetStatus={next} />
-            ))}
+            {nextStatuses.map((next) => {
+              const delivery = DELIVERY_TARGETS[next];
+              if (delivery) {
+                return (
+                  <DeliveryDialog
+                    key={next}
+                    repairId={repair.id}
+                    deliveryType={delivery.deliveryType}
+                    label={delivery.label}
+                    totalAmount={repair.total_amount}
+                    totalPaid={repair.total_paid}
+                    balance={repair.balance ?? 0}
+                    trigger={<Button type="button">{delivery.label}</Button>}
+                  />
+                );
+              }
+              return <StatusActionButton key={next} repairId={repair.id} currentStatus={status} targetStatus={next} />;
+            })}
             {whatsappMessage && customerPhone && (
               <WhatsAppButton phone={customerPhone} message={whatsappMessage} label={whatsappAction!.label} />
             )}

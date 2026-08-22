@@ -656,6 +656,15 @@ export type Database = {
         Args: { p_company_name: string; p_full_name: string }
         Returns: string
       }
+      deliver_repair: {
+        Args: {
+          p_repair_id: string
+          p_delivery_type: string
+          p_delivered_at: string
+          p_notes: string | null
+        }
+        Returns: string
+      }
       get_my_company_id: { Args: never; Returns: string }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
