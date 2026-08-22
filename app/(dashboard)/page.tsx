@@ -81,31 +81,31 @@ export default async function DashboardPage({
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Esperando aprobación</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-semibold">{counts.pendingBudget}</CardContent>
+          <CardContent className="text-2xl font-semibold sm:text-3xl">{counts.pendingBudget}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Listos para entregar</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-semibold">{counts.readyForPickup}</CardContent>
+          <CardContent className="text-2xl font-semibold sm:text-3xl">{counts.readyForPickup}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Sin reparación</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-semibold">{counts.notRepaired}</CardContent>
+          <CardContent className="text-2xl font-semibold sm:text-3xl">{counts.notRepaired}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Caja de hoy</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-semibold">{formatARS(counts.todayTotal)}</CardContent>
+          <CardContent className="text-2xl font-semibold text-primary sm:text-3xl">{formatARS(counts.todayTotal)}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Ganancia total</CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-semibold">{formatARS(counts.totalProfit)}</CardContent>
+          <CardContent className="text-2xl font-semibold text-primary sm:text-3xl">{formatARS(counts.totalProfit)}</CardContent>
         </Card>
       </div>
 
@@ -127,11 +127,11 @@ export default async function DashboardPage({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-muted-foreground">Total facturado</p>
-              <p className="text-2xl font-semibold">{formatARS(monthly.totalBilled)}</p>
+              <p className="text-2xl font-semibold text-primary">{formatARS(monthly.totalBilled)}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Ganancia del mes</p>
-              <p className="text-2xl font-semibold">{formatARS(monthly.totalProfit)}</p>
+              <p className="text-2xl font-semibold text-primary">{formatARS(monthly.totalProfit)}</p>
             </div>
           </div>
 

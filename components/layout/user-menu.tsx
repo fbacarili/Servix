@@ -22,9 +22,12 @@ export function UserMenu({ fullName, role }: { fullName: string; role: UserRole 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="flex items-center gap-2 px-2">
+        <Button
+          variant="ghost"
+          className="flex items-center gap-2 px-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:hover:bg-muted md:hover:text-foreground"
+        >
           <Avatar className="size-8">
-            <AvatarFallback>{initials || "?"}</AvatarFallback>
+            <AvatarFallback className="bg-primary text-primary-foreground">{initials || "?"}</AvatarFallback>
           </Avatar>
           <span className="hidden text-sm font-medium md:inline">{fullName}</span>
         </Button>

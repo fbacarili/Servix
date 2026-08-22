@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 
 export function MobileNav({ companyName }: { companyName: string }) {
@@ -12,14 +12,32 @@ export function MobileNav({ companyName }: { companyName: string }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        >
           <Menu className="size-5" />
           <span className="sr-only">Abrir menú</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-64 p-4">
-        <SheetHeader className="px-0">
-          <SheetTitle>{companyName}</SheetTitle>
+      <SheetContent
+        side="left"
+        showCloseButton={false}
+        className="w-64 border-sidebar-border bg-sidebar p-4 text-sidebar-foreground"
+      >
+        <SheetHeader className="flex-row items-center justify-between px-0">
+          <SheetTitle className="text-sidebar-foreground">{companyName}</SheetTitle>
+          <SheetClose asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <X className="size-4" />
+              <span className="sr-only">Cerrar</span>
+            </Button>
+          </SheetClose>
         </SheetHeader>
         <div className="mt-4">
           <SidebarNav onNavigate={() => setOpen(false)} />
