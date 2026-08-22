@@ -53,7 +53,7 @@ export function SettingsForm({ company }: { company: Database["public"]["Tables"
         />
       </div>
       {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
-      {state?.success && <p className="text-sm text-emerald-600">{state.success}</p>}
+      {state?.success && <p className="text-sm text-emerald-400">{state.success}</p>}
       <Button type="submit" disabled={pending}>
         {pending ? "Guardando..." : "Guardar cambios"}
       </Button>

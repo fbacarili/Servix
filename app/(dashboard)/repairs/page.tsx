@@ -19,6 +19,19 @@ type Filters = {
   to: string;
 };
 
+// Conserva el resto de los filtros activos al cambiar solo el estado —
+// usado por los chips "Todos/Reparados/No reparados" dentro de "Listos
+// para entregar".
+function buildStatusHref(filters: Filters, status: string) {
+  const params = new URLSearchParams();
+  if (filters.q) params.set("q", filters.q);
+  if (filters.categoryId !== "all") params.set("categoryId", filters.categoryId);
+  if (filters.from) params.set("from", filters.from);
+  if (filters.to) params.set("to", filters.to);
+  params.set("status", status);
+  return `/repairs?${params.toString()}`;
+}
+
 async function getRepairs(filters: Filters) {
   const supabase = await createClient();
 
@@ -30,7 +43,11 @@ async function getRepairs(filters: Filters) {
     .order("entry_date", { ascending: false })
     .limit(100);
 
-  if (filters.status !== "all") {
+  if (filters.status === "listos") {
+    // "Listos para entregar" = reparado + sin_reparacion (el equipo está a
+    // la espera de que el cliente lo retire, haya podido repararse o no).
+    query = query.in("status", ["reparado", "sin_reparacion"]);
+  } else if (filters.status !== "all") {
     query = query.eq("status", filters.status);
   }
   if (filters.categoryId !== "all") {
@@ -114,6 +131,7 @@ export default async function RepairsPage({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="listos">Listos para entregar</SelectItem>
               {(Object.entries(REPAIR_STATUS_LABELS) as [RepairStatus, string][]).map(([value, label]) => (
                 <SelectItem key={value} value={value}>
                   {label}
@@ -160,6 +178,25 @@ export default async function RepairsPage({
           )}
         </div>
       </form>
+
+      {["listos", "reparado", "sin_reparacion"].includes(filters.status) && (
+        <div className="flex flex-wrap gap-2">
+          {[
+            { value: "listos", label: "Todos" },
+            { value: "reparado", label: "Reparados" },
+            { value: "sin_reparacion", label: "No reparados" },
+          ].map((chip) => (
+            <Button
+              key={chip.value}
+              asChild
+              size="sm"
+              variant={filters.status === chip.value ? "default" : "outline"}
+            >
+              <Link href={buildStatusHref(filters, chip.value)}>{chip.label}</Link>
+            </Button>
+          ))}
+        </div>
+      )}
 
       {repairs.length === 0 ? (
         <Card>

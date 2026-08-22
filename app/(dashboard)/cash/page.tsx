@@ -47,7 +47,7 @@ export default async function CashPage({
       <CashFilters range={range} from={fromParam} to={toParam} />
 
       {truncated && (
-        <p className="text-sm text-amber-600">
+        <p className="text-sm text-amber-400">
           Este período tiene más de {QUERY_LIMIT} movimientos — los totales y el detalle solo consideran los primeros{" "}
           {QUERY_LIMIT}. Acotá el rango de fechas para ver el total exacto.
         </p>

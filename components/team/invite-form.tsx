@@ -19,7 +19,7 @@ export function InviteForm() {
         {pending ? "Enviando..." : "Invitar"}
       </Button>
       {state?.error && <p className="text-sm text-destructive sm:ml-2">{state.error}</p>}
-      {state?.success && <p className="text-sm text-emerald-600 sm:ml-2">{state.success}</p>}
+      {state?.success && <p className="text-sm text-emerald-400 sm:ml-2">{state.success}</p>}
     </form>
   );
 }
