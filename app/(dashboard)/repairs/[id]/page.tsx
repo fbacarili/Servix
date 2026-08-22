@@ -1,8 +1,12 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Printer } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/repairs/status-badge";
 import { StatusActionButton } from "@/components/repairs/status-action-button";
+import { BudgetSection } from "@/components/repairs/budget-section";
 import { REPAIR_STATUS_LABELS, REPAIR_STATUS_TRANSITIONS, type RepairStatus } from "@/types/domain";
 
 function InfoRow({ label, value, className }: { label: string; value?: string | null; className?: string }) {
@@ -47,7 +51,15 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
             Ingresado el {new Date(repair.entry_date).toLocaleDateString("es-AR")}
           </p>
         </div>
-        <StatusBadge status={status} />
+        <div className="flex items-center gap-2">
+          <StatusBadge status={status} />
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/repairs/${repair.id}/ticket`} target="_blank">
+              <Printer className="size-4" />
+              Comprobante
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -87,7 +99,12 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
           <CardTitle>Presupuesto</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">Se completa en la Fase 4.</p>
+          <BudgetSection
+            repairId={repair.id}
+            companyId={repair.company_id}
+            profitAmount={repair.profit_amount}
+            totalAmount={repair.total_amount}
+          />
         </CardContent>
       </Card>
 

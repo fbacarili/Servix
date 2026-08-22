@@ -6,7 +6,7 @@ Stack: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase (Post
 
 ## Estado del proyecto
 
-**Fase 2 completa**: configuración inicial, esquema de base de datos, autenticación, alta de empresas, invitación de técnicos y RLS. Las pantallas de negocio (reparaciones, presupuestos, pagos, caja, WhatsApp, comprobantes) se implementan en las fases siguientes — ver `app/(dashboard)/repairs`, `/suppliers`, `/cash` para los placeholders correspondientes.
+**Fases 2 a 4 completas**: configuración inicial, esquema de base de datos, autenticación, alta de empresas, invitación de técnicos y RLS (Fase 2); clientes, categorías, nueva reparación y estados (Fase 3); presupuestos (repuestos/mano de obra/otros), proveedores, costos y ganancia manual (Fase 4). También incluye el ticket de ingreso imprimible/descargable en PDF (`/repairs/[id]/ticket`, vía `window.print()`) para entregar al cliente al dejar el equipo. Pagos, caja, WhatsApp y el comprobante de entrega final se implementan en las fases siguientes — ver `/cash` para el placeholder correspondiente.
 
 ## Setup
 
