@@ -1,0 +1,136 @@
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatusBadge } from "@/components/repairs/status-badge";
+import { StatusActionButton } from "@/components/repairs/status-action-button";
+import { REPAIR_STATUS_LABELS, REPAIR_STATUS_TRANSITIONS, type RepairStatus } from "@/types/domain";
+
+function InfoRow({ label, value, className }: { label: string; value?: string | null; className?: string }) {
+  if (!value) return null;
+  return (
+    <div className={className}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+export default async function RepairDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const { data: repair } = await supabase
+    .from("repairs")
+    .select("*, customers(full_name, dni, phone), equipment_categories(name, slug)")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!repair) {
+    notFound();
+  }
+
+  const { data: history } = await supabase
+    .from("repair_status_history")
+    .select("previous_status, new_status, changed_at")
+    .eq("repair_id", id)
+    .order("changed_at", { ascending: true });
+
+  const status = repair.status as RepairStatus;
+  const nextStatuses = REPAIR_STATUS_TRANSITIONS[status];
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold">{repair.order_number}</h1>
+          <p className="text-sm text-muted-foreground">
+            Ingresado el {new Date(repair.entry_date).toLocaleDateString("es-AR")}
+          </p>
+        </div>
+        <StatusBadge status={status} />
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Cliente</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-1 text-sm">
+          <p className="font-medium">{repair.customers?.full_name}</p>
+          <p className="text-muted-foreground">
+            {repair.customers?.phone}
+            {repair.customers?.dni ? ` · DNI ${repair.customers.dni}` : ""}
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Equipo</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            <InfoRow label="Categoría" value={repair.equipment_categories?.name ?? repair.equipment_type_manual} />
+            <InfoRow label="Marca" value={repair.brand} />
+            <InfoRow label="Modelo" value={repair.model} />
+            <InfoRow label="Número de serie" value={repair.serial_number} />
+            <InfoRow label="Contraseña / patrón" value={repair.password_pattern} />
+            <InfoRow label="Accesorios" value={repair.accessories} />
+            <InfoRow label="Estado físico" value={repair.physical_condition} className="sm:col-span-2" />
+            <InfoRow label="Falla declarada" value={repair.declared_fault} className="sm:col-span-2" />
+            <InfoRow label="Observaciones" value={repair.observations} className="sm:col-span-2" />
+          </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Presupuesto</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">Se completa en la Fase 4.</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Pagos</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">Se completa en la Fase 5.</p>
+        </CardContent>
+      </Card>
+
+      {nextStatuses.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Acciones</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {nextStatuses.map((next) => (
+              <StatusActionButton key={next} repairId={repair.id} currentStatus={status} targetStatus={next} />
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Historial de estados</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm">
+          {history?.map((entry, index) => (
+            <div key={index} className="flex items-center justify-between border-b pb-2 last:border-0 last:pb-0">
+              <span>
+                {entry.previous_status
+                  ? `${REPAIR_STATUS_LABELS[entry.previous_status as RepairStatus]} → `
+                  : ""}
+                {REPAIR_STATUS_LABELS[entry.new_status as RepairStatus]}
+              </span>
+              <span className="text-muted-foreground">{new Date(entry.changed_at).toLocaleString("es-AR")}</span>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
