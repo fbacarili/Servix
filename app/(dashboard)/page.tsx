@@ -10,19 +10,26 @@ async function getCounts() {
   const supabase = await createClient();
   const { from, to } = getDateRange("today");
 
-  const [{ count: pendingBudget }, { count: readyForPickup }, { count: notRepaired }, { data: todayPayments }] =
-    await Promise.all([
-      supabase.from("repairs").select("id", { count: "exact", head: true }).eq("status", "presupuesto"),
-      supabase.from("repairs").select("id", { count: "exact", head: true }).eq("status", "reparado"),
-      supabase.from("repairs").select("id", { count: "exact", head: true }).eq("status", "sin_reparacion"),
-      supabase.from("payments").select("amount").gte("payment_date", from.toISOString()).lte("payment_date", to.toISOString()),
-    ]);
+  const [
+    { count: pendingBudget },
+    { count: readyForPickup },
+    { count: notRepaired },
+    { data: todayPayments },
+    { data: profitRows },
+  ] = await Promise.all([
+    supabase.from("repairs").select("id", { count: "exact", head: true }).eq("status", "presupuesto"),
+    supabase.from("repairs").select("id", { count: "exact", head: true }).eq("status", "reparado"),
+    supabase.from("repairs").select("id", { count: "exact", head: true }).eq("status", "sin_reparacion"),
+    supabase.from("payments").select("amount").gte("payment_date", from.toISOString()).lte("payment_date", to.toISOString()),
+    supabase.from("repairs").select("profit_amount"),
+  ]);
 
   return {
     pendingBudget: pendingBudget ?? 0,
     readyForPickup: readyForPickup ?? 0,
     notRepaired: notRepaired ?? 0,
     todayTotal: (todayPayments ?? []).reduce((sum, payment) => sum + payment.amount, 0),
+    totalProfit: (profitRows ?? []).reduce((sum, row) => sum + row.profit_amount, 0),
   };
 }
 
@@ -41,7 +48,7 @@ export default async function DashboardPage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Esperando aprobación</CardTitle>
@@ -65,6 +72,12 @@ export default async function DashboardPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Caja de hoy</CardTitle>
           </CardHeader>
           <CardContent className="text-3xl font-semibold">{formatARS(counts.todayTotal)}</CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Ganancia total</CardTitle>
+          </CardHeader>
+          <CardContent className="text-3xl font-semibold">{formatARS(counts.totalProfit)}</CardContent>
         </Card>
       </div>
 

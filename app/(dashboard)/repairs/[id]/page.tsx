@@ -19,6 +19,7 @@ import {
 } from "@/types/domain";
 import { formatARS } from "@/lib/money";
 import { getWhatsAppTemplates, renderWhatsAppTemplate, type WhatsAppTemplateKey } from "@/lib/whatsapp";
+import { getDeviceLabel } from "@/lib/repair-display";
 
 const STATUS_WHATSAPP_ACTION: Partial<Record<RepairStatus, { key: WhatsAppTemplateKey; label: string }>> = {
   presupuesto: { key: "budget", label: "Enviar presupuesto por WhatsApp" },
@@ -76,11 +77,12 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
 
   if (whatsappAction && customerPhone) {
     const templates = getWhatsAppTemplates(company?.whatsapp_templates as Record<string, unknown> | null);
-    const deviceLabel =
-      [repair.brand, repair.model].filter(Boolean).join(" ") ||
-      repair.equipment_categories?.name ||
-      repair.equipment_type_manual ||
-      "equipo";
+    const deviceLabel = getDeviceLabel({
+      brand: repair.brand,
+      model: repair.model,
+      categoryName: repair.equipment_categories?.name,
+      equipmentTypeManual: repair.equipment_type_manual,
+    });
 
     let workDescription = repair.declared_fault ?? "";
     if (whatsappAction.key === "budget") {
