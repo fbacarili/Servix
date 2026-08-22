@@ -1,0 +1,50 @@
+import { signOut } from "@/lib/actions/auth";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { USER_ROLE_LABELS, type UserRole } from "@/types/domain";
+
+export function UserMenu({ fullName, role }: { fullName: string; role: UserRole }) {
+  const initials = fullName
+    .split(" ")
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="flex items-center gap-2 px-2">
+          <Avatar className="size-8">
+            <AvatarFallback>{initials || "?"}</AvatarFallback>
+          </Avatar>
+          <span className="hidden text-sm font-medium md:inline">{fullName}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel>
+          <div className="flex flex-col">
+            <span className="text-sm font-medium">{fullName}</span>
+            <span className="text-xs text-muted-foreground">{USER_ROLE_LABELS[role]}</span>
+          </div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <form action={signOut}>
+          <DropdownMenuItem asChild>
+            <button type="submit" className="w-full text-left">
+              Cerrar sesión
+            </button>
+          </DropdownMenuItem>
+        </form>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
