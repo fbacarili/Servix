@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { InviteForm } from "@/components/team/invite-form";
 import { CancelInviteButton } from "@/components/team/cancel-invite-button";
-import { USER_ROLE_LABELS } from "@/types/domain";
+import { USER_ROLE_LABELS, type UserRole } from "@/types/domain";
 
 export default async function TeamPage() {
   const supabase = await createClient();
@@ -54,7 +54,7 @@ export default async function TeamPage() {
           {members?.map((member) => (
             <div key={member.id} className="flex items-center justify-between text-sm">
               <span>{member.full_name}</span>
-              <Badge variant="secondary">{USER_ROLE_LABELS[member.role]}</Badge>
+              <Badge variant="secondary">{USER_ROLE_LABELS[member.role as UserRole]}</Badge>
             </div>
           ))}
         </CardContent>
@@ -72,7 +72,7 @@ export default async function TeamPage() {
                 <div className="flex items-center justify-between text-sm">
                   <div>
                     <p>{invite.email}</p>
-                    <p className="text-xs text-muted-foreground">{USER_ROLE_LABELS[invite.role]}</p>
+                    <p className="text-xs text-muted-foreground">{USER_ROLE_LABELS[invite.role as UserRole]}</p>
                   </div>
                   <CancelInviteButton inviteId={invite.id} />
                 </div>

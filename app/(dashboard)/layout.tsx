@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/layout/app-shell";
+import type { UserRole } from "@/types/domain";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -25,7 +26,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { data: company } = await supabase.from("companies").select("name").eq("id", profile.company_id).single();
 
   return (
-    <AppShell companyName={company?.name ?? ""} fullName={profile.full_name} role={profile.role}>
+    <AppShell companyName={company?.name ?? ""} fullName={profile.full_name} role={profile.role as UserRole}>
       {children}
     </AppShell>
   );
