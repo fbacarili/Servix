@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SettingsForm } from "@/components/settings/settings-form";
+import { WhatsAppTemplatesForm } from "@/components/settings/whatsapp-templates-form";
+import { getWhatsAppTemplates } from "@/lib/whatsapp";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -20,6 +22,8 @@ export default async function SettingsPage() {
     redirect("/onboarding");
   }
 
+  const whatsappTemplates = getWhatsAppTemplates(company.whatsapp_templates as Record<string, unknown> | null);
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Configuración de la empresa</h1>
@@ -29,6 +33,15 @@ export default async function SettingsPage() {
         </CardHeader>
         <CardContent>
           <SettingsForm company={company} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Mensajes de WhatsApp</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <WhatsAppTemplatesForm templates={whatsappTemplates} />
         </CardContent>
       </Card>
     </div>

@@ -8,7 +8,16 @@ import { StatusBadge } from "@/components/repairs/status-badge";
 import { StatusActionButton } from "@/components/repairs/status-action-button";
 import { BudgetSection } from "@/components/repairs/budget-section";
 import { PaymentsSection } from "@/components/repairs/payments-section";
+import { WhatsAppButton } from "@/components/repairs/whatsapp-button";
 import { REPAIR_STATUS_LABELS, REPAIR_STATUS_TRANSITIONS, type RepairStatus } from "@/types/domain";
+import { formatARS } from "@/lib/money";
+import { getWhatsAppTemplates, renderWhatsAppTemplate, type WhatsAppTemplateKey } from "@/lib/whatsapp";
+
+const STATUS_WHATSAPP_ACTION: Partial<Record<RepairStatus, { key: WhatsAppTemplateKey; label: string }>> = {
+  presupuesto: { key: "budget", label: "Enviar presupuesto por WhatsApp" },
+  reparado: { key: "ready", label: "Avisar que está listo" },
+  sin_reparacion: { key: "not_repaired", label: "Avisar que no tiene reparación" },
+};
 
 function InfoRow({ label, value, className }: { label: string; value?: string | null; className?: string }) {
   if (!value) return null;
@@ -40,8 +49,35 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
     .eq("repair_id", id)
     .order("changed_at", { ascending: true });
 
+  const { data: company } = await supabase
+    .from("companies")
+    .select("name, trade_name, whatsapp_templates")
+    .eq("id", repair.company_id)
+    .single();
+
   const status = repair.status as RepairStatus;
   const nextStatuses = REPAIR_STATUS_TRANSITIONS[status];
+
+  const whatsappAction = STATUS_WHATSAPP_ACTION[status];
+  const customerPhone = repair.customers?.phone;
+  let whatsappMessage: string | null = null;
+
+  if (whatsappAction && customerPhone) {
+    const templates = getWhatsAppTemplates(company?.whatsapp_templates as Record<string, unknown> | null);
+    const deviceLabel =
+      [repair.brand, repair.model].filter(Boolean).join(" ") ||
+      repair.equipment_categories?.name ||
+      repair.equipment_type_manual ||
+      "equipo";
+
+    whatsappMessage = renderWhatsAppTemplate(templates[whatsappAction.key], {
+      cliente: repair.customers?.full_name ?? "",
+      empresa: company?.trade_name || company?.name || "",
+      equipo: deviceLabel,
+      orden: repair.order_number ?? "",
+      total: formatARS(repair.total_amount),
+    });
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -123,7 +159,7 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
         </CardContent>
       </Card>
 
-      {nextStatuses.length > 0 && (
+      {(nextStatuses.length > 0 || whatsappMessage) && (
         <Card>
           <CardHeader>
             <CardTitle>Acciones</CardTitle>
@@ -132,6 +168,9 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
             {nextStatuses.map((next) => (
               <StatusActionButton key={next} repairId={repair.id} currentStatus={status} targetStatus={next} />
             ))}
+            {whatsappMessage && customerPhone && (
+              <WhatsAppButton phone={customerPhone} message={whatsappMessage} label={whatsappAction!.label} />
+            )}
           </CardContent>
         </Card>
       )}
