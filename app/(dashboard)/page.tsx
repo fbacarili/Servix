@@ -23,14 +23,18 @@ async function getCounts() {
         .select("id", { count: "exact", head: true })
         .in("status", ["reparado", "sin_reparacion"]),
       supabase.from("payments").select("amount").gte("payment_date", from.toISOString()).lte("payment_date", to.toISOString()),
-      supabase.from("repairs").select("profit_amount"),
+      // Misma convención que "Ganancias por mes" (getMonthlyEarnings): se
+      // agrupa por entry_date, no por cuándo se cargó la ganancia — así
+      // "Ganancia total" de esta tarjeta es la versión diaria del mismo
+      // cálculo que la sección de abajo muestra a nivel mensual.
+      supabase.from("repairs").select("profit_amount").gte("entry_date", from.toISOString()).lte("entry_date", to.toISOString()),
     ]);
 
   return {
     pendingBudget: pendingBudget ?? 0,
     readyForPickup: readyForPickup ?? 0,
     todayTotal: (todayPayments ?? []).reduce((sum, payment) => sum + payment.amount, 0),
-    totalProfit: (profitRows ?? []).reduce((sum, row) => sum + row.profit_amount, 0),
+    todayProfit: (profitRows ?? []).reduce((sum, row) => sum + row.profit_amount, 0),
   };
 }
 
@@ -102,9 +106,9 @@ export default async function DashboardPage({
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Ganancia total</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Ganancia de hoy</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold text-primary sm:text-3xl">{formatARS(counts.totalProfit)}</CardContent>
+          <CardContent className="text-2xl font-semibold text-primary sm:text-3xl">{formatARS(counts.todayProfit)}</CardContent>
         </Card>
       </div>
 
