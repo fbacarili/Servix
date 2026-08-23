@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -11,7 +13,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { USER_ROLE_LABELS, type UserRole } from "@/types/domain";
 
-export function UserMenu({ fullName, role }: { fullName: string; role: UserRole }) {
+export function UserMenu({
+  fullName,
+  role,
+  isPlatformAdmin,
+}: {
+  fullName: string;
+  role: UserRole;
+  isPlatformAdmin: boolean;
+}) {
   const initials = fullName
     .split(" ")
     .map((part) => part[0])
@@ -39,6 +49,17 @@ export function UserMenu({ fullName, role }: { fullName: string; role: UserRole 
             <span className="text-xs text-muted-foreground">{USER_ROLE_LABELS[role]}</span>
           </div>
         </DropdownMenuLabel>
+        {isPlatformAdmin && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/admin">
+                <ShieldCheck className="size-4" />
+                Panel SERVIX
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator />
         <form action={signOut}>
           <DropdownMenuItem asChild>

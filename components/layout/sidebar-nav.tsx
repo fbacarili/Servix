@@ -4,13 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
+import { ADMIN_NAV_ITEMS } from "@/components/admin/admin-nav-items";
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+// Los ítems (con sus íconos, que son referencias a componentes) se importan
+// acá adentro en vez de recibirse como prop: SidebarNav es un Client
+// Component, pero sus padres (AppShell/AdminShell) son Server Components —
+// pasar funciones/componentes como prop entre esa frontera no es
+// serializable en RSC.
+export function SidebarNav({ variant, onNavigate }: { variant: "tenant" | "admin"; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const items = variant === "admin" ? ADMIN_NAV_ITEMS : NAV_ITEMS;
 
   return (
     <nav className="flex flex-col gap-1">
-      {NAV_ITEMS.map((item) => {
+      {items.map((item) => {
         const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         const Icon = item.icon;
         return (

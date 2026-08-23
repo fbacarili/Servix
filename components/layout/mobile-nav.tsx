@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 
-export function MobileNav({ companyName }: { companyName: string }) {
+export function MobileNav({ title, variant }: { title: string; variant: "tenant" | "admin" }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -27,7 +27,7 @@ export function MobileNav({ companyName }: { companyName: string }) {
         className="w-64 border-sidebar-border bg-sidebar p-4 text-sidebar-foreground"
       >
         <SheetHeader className="flex-row items-center justify-between px-0">
-          <SheetTitle className="text-sidebar-foreground">{companyName}</SheetTitle>
+          <SheetTitle className="text-sidebar-foreground">{title}</SheetTitle>
           <SheetClose asChild>
             <Button
               variant="ghost"
@@ -40,7 +40,7 @@ export function MobileNav({ companyName }: { companyName: string }) {
           </SheetClose>
         </SheetHeader>
         <div className="mt-4">
-          <SidebarNav onNavigate={() => setOpen(false)} />
+          <SidebarNav variant={variant} onNavigate={() => setOpen(false)} />
         </div>
       </SheetContent>
     </Sheet>

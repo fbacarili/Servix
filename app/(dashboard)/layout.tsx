@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/layout/app-shell";
+import { checkIsPlatformAdmin } from "@/lib/platform-admin";
 import type { UserRole } from "@/types/domain";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -23,10 +24,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/onboarding");
   }
 
-  const { data: company } = await supabase.from("companies").select("name").eq("id", profile.company_id).single();
+  const [{ data: company }, isPlatformAdmin] = await Promise.all([
+    supabase.from("companies").select("name").eq("id", profile.company_id).single(),
+    checkIsPlatformAdmin(),
+  ]);
 
   return (
-    <AppShell companyName={company?.name ?? ""} fullName={profile.full_name} role={profile.role as UserRole}>
+    <AppShell
+      companyName={company?.name ?? ""}
+      fullName={profile.full_name}
+      role={profile.role as UserRole}
+      isPlatformAdmin={isPlatformAdmin}
+    >
       {children}
     </AppShell>
   );
