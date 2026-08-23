@@ -1,7 +1,14 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SubscriptionStatusBadge } from "@/components/admin/subscription-status-badge";
+import { ActivateSubscriptionDialog } from "@/components/admin/activate-subscription-dialog";
+import { SuspendSubscriptionDialog } from "@/components/admin/suspend-subscription-dialog";
+import { CancelSubscriptionDialog } from "@/components/admin/cancel-subscription-dialog";
+import { RestartTrialDialog } from "@/components/admin/restart-trial-dialog";
+import { ChangeStatusDialog } from "@/components/admin/change-status-dialog";
+import { ChangePeriodEndDialog } from "@/components/admin/change-period-end-dialog";
 import { getSubscriptionDisplayStatus } from "@/lib/subscription-display";
 import { SUBSCRIPTION_STATUS_LABELS, type SubscriptionStatus } from "@/types/domain";
 
@@ -102,10 +109,53 @@ export default async function AdminCompanyDetailPage({ params }: { params: Promi
         <CardHeader>
           <CardTitle>Acciones</CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Activar, suspender, cambiar fechas/estado y reiniciar el período de prueba se implementan en la Fase 4.
-          </p>
+        <CardContent className="flex flex-wrap gap-2">
+          <ActivateSubscriptionDialog
+            companyId={company.id}
+            trigger={<Button type="button">Activar</Button>}
+          />
+          <RestartTrialDialog
+            companyId={company.id}
+            trigger={
+              <Button type="button" variant="secondary">
+                Iniciar / reiniciar prueba
+              </Button>
+            }
+          />
+          <ChangePeriodEndDialog
+            companyId={company.id}
+            currentPeriodEnd={subscription?.current_period_end ?? null}
+            trigger={
+              <Button type="button" variant="secondary">
+                Cambiar vencimiento
+              </Button>
+            }
+          />
+          <ChangeStatusDialog
+            companyId={company.id}
+            currentStatus={(subscription?.status as SubscriptionStatus) ?? "TRIAL"}
+            trigger={
+              <Button type="button" variant="secondary">
+                Cambiar estado
+              </Button>
+            }
+          />
+          <SuspendSubscriptionDialog
+            companyId={company.id}
+            trigger={
+              <Button type="button" variant="destructive">
+                Suspender cuenta
+              </Button>
+            }
+          />
+          <CancelSubscriptionDialog
+            companyId={company.id}
+            trigger={
+              <Button type="button" variant="destructive">
+                Cancelar suscripción
+              </Button>
+            }
+          />
         </CardContent>
       </Card>
     </div>

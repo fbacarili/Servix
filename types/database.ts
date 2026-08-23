@@ -811,6 +811,35 @@ export type Database = {
     }
     Functions: {
       accept_company_invite: { Args: never; Returns: string }
+      admin_activate_subscription: {
+        Args: {
+          p_company_id: string
+          p_period_start: string
+          p_period_end: string
+          p_reason: string | null
+        }
+        Returns: undefined
+      }
+      admin_cancel_subscription: {
+        Args: { p_company_id: string; p_reason: string | null }
+        Returns: undefined
+      }
+      admin_change_period_end: {
+        Args: { p_company_id: string; p_new_period_end: string; p_reason: string | null }
+        Returns: undefined
+      }
+      admin_change_subscription_status: {
+        Args: { p_company_id: string; p_new_status: string; p_reason: string | null }
+        Returns: undefined
+      }
+      admin_restart_trial: {
+        Args: { p_company_id: string; p_trial_ends_at: string; p_reason: string | null }
+        Returns: undefined
+      }
+      admin_suspend_subscription: {
+        Args: { p_company_id: string; p_reason: string | null }
+        Returns: undefined
+      }
       create_company_and_owner: {
         Args: { p_company_name: string; p_full_name: string }
         Returns: string
