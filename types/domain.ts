@@ -141,3 +141,17 @@ export const SUBSCRIPTION_DISPLAY_LABELS: Record<SubscriptionDisplayStatus, stri
 export function isSubscriptionDisplayStatus(value: string): value is SubscriptionDisplayStatus {
   return value in SUBSCRIPTION_DISPLAY_LABELS;
 }
+
+// Etiquetas para el historial/auditoría (Fase 6) — `action` es el texto
+// libre que graba cada función admin_* en subscription_events (ver
+// supabase/migrations/20260101000005_admin_subscription_actions.sql). Si
+// aparece una acción no listada acá (por ejemplo, cargada a mano por SQL) se
+// muestra el valor crudo en vez de romper.
+export const SUBSCRIPTION_EVENT_ACTION_LABELS: Record<string, string> = {
+  activated: "Activación",
+  suspended: "Suspensión",
+  cancelled: "Cancelación",
+  trial_started: "Inicio/reinicio de prueba",
+  status_changed: "Cambio de estado",
+  period_changed: "Cambio de vencimiento",
+};

@@ -832,6 +832,19 @@ export type Database = {
         Args: { p_company_id: string; p_new_status: string; p_reason: string | null }
         Returns: undefined
       }
+      admin_list_subscription_events: {
+        Args: { p_company_id: string }
+        Returns: {
+          id: string
+          action: string
+          previous_status: string | null
+          new_status: string | null
+          reason: string | null
+          metadata: Json | null
+          created_at: string
+          changed_by_email: string | null
+        }[]
+      }
       admin_restart_trial: {
         Args: { p_company_id: string; p_trial_ends_at: string; p_reason: string | null }
         Returns: undefined

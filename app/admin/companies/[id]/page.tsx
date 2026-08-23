@@ -10,7 +10,12 @@ import { RestartTrialDialog } from "@/components/admin/restart-trial-dialog";
 import { ChangeStatusDialog } from "@/components/admin/change-status-dialog";
 import { ChangePeriodEndDialog } from "@/components/admin/change-period-end-dialog";
 import { getSubscriptionDisplayStatus } from "@/lib/subscription-display";
-import { SUBSCRIPTION_STATUS_LABELS, type SubscriptionStatus } from "@/types/domain";
+import { Badge } from "@/components/ui/badge";
+import {
+  SUBSCRIPTION_EVENT_ACTION_LABELS,
+  SUBSCRIPTION_STATUS_LABELS,
+  type SubscriptionStatus,
+} from "@/types/domain";
 
 function InfoRow({ label, value, className }: { label: string; value?: string | null; className?: string }) {
   if (!value) return null;
@@ -37,7 +42,7 @@ export default async function AdminCompanyDetailPage({ params }: { params: Promi
     notFound();
   }
 
-  const [{ data: subscription }, { data: owner }] = await Promise.all([
+  const [{ data: subscription }, { data: owner }, { data: events }] = await Promise.all([
     supabase.from("subscriptions").select("*").eq("company_id", id).maybeSingle(),
     supabase
       .from("profiles")
@@ -47,6 +52,7 @@ export default async function AdminCompanyDetailPage({ params }: { params: Promi
       .order("created_at")
       .limit(1)
       .maybeSingle(),
+    supabase.rpc("admin_list_subscription_events", { p_company_id: id }),
   ]);
 
   const displayStatus = subscription ? getSubscriptionDisplayStatus(subscription) : null;
@@ -156,6 +162,48 @@ export default async function AdminCompanyDetailPage({ params }: { params: Promi
               </Button>
             }
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Historial</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {events && events.length > 0 ? (
+            <ul className="divide-y">
+              {events.map((event) => (
+                <li key={event.id} className="flex flex-col gap-1 py-3 text-sm first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium">
+                      {SUBSCRIPTION_EVENT_ACTION_LABELS[event.action] ?? event.action}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{formatDateTime(event.created_at)}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="outline">
+                      {event.previous_status
+                        ? (SUBSCRIPTION_STATUS_LABELS[event.previous_status as SubscriptionStatus] ??
+                          event.previous_status)
+                        : "—"}
+                    </Badge>
+                    <span className="text-muted-foreground">→</span>
+                    <Badge variant="outline">
+                      {event.new_status
+                        ? (SUBSCRIPTION_STATUS_LABELS[event.new_status as SubscriptionStatus] ?? event.new_status)
+                        : "—"}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {event.changed_by_email ?? "Administrador desconocido"}
+                    {event.reason ? ` — ${event.reason}` : ""}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Todavía no hay cambios registrados para esta empresa.</p>
+          )}
         </CardContent>
       </Card>
     </div>
