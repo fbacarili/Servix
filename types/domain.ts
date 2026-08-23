@@ -92,3 +92,33 @@ export const CATEGORY_FIELD_CONFIG: Record<string, { showPasswordPattern: boolea
 };
 
 export const DEFAULT_CATEGORY_FIELD_CONFIG = { showPasswordPattern: true, showSerialNumber: true };
+
+// Suscripciones/licencias (gestión manual, ver
+// supabase/migrations/20260101000004_subscriptions.sql). `status` es el
+// valor que carga a mano un platform admin — nunca lo escribe el sistema
+// solo. El acceso efectivo (¿puede usar la app ahora mismo?) se calcula a
+// partir de este valor + las fechas, sin persistirse (ver lib/subscription.ts
+// cuando se implemente el bloqueo en la Fase 5 del plan de suscripciones).
+export type SubscriptionStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "SUSPENDED" | "CANCELLED";
+
+export const SUBSCRIPTION_STATUS_LABELS: Record<SubscriptionStatus, string> = {
+  TRIAL: "Prueba",
+  ACTIVE: "Activa",
+  PAST_DUE: "Vencida (en gracia)",
+  SUSPENDED: "Suspendida",
+  CANCELLED: "Cancelada",
+};
+
+export function isSubscriptionStatus(value: string): value is SubscriptionStatus {
+  return value in SUBSCRIPTION_STATUS_LABELS;
+}
+
+// Preparado para automatizar cobros a futuro — no se implementa ningún
+// proveedor todavía, todo arranca en MANUAL.
+export type PaymentProvider = "MANUAL" | "MERCADOPAGO" | "STRIPE";
+
+export const PAYMENT_PROVIDER_LABELS: Record<PaymentProvider, string> = {
+  MANUAL: "Manual",
+  MERCADOPAGO: "Mercado Pago",
+  STRIPE: "Stripe",
+};
