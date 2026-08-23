@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { WhatsAppTemplatesForm } from "@/components/settings/whatsapp-templates-form";
 import { getWhatsAppTemplates } from "@/lib/whatsapp";
+import { enforceCompanyAdmin } from "@/lib/team-access";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -14,6 +15,8 @@ export default async function SettingsPage() {
   if (!user) {
     redirect("/login");
   }
+
+  await enforceCompanyAdmin();
 
   const { data: profile } = await supabase.from("profiles").select("company_id").eq("id", user.id).single();
   const { data: company } = await supabase.from("companies").select("*").eq("id", profile!.company_id).single();

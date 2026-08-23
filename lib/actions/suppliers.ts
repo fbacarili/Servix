@@ -4,9 +4,11 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/actions/auth";
 import { assertSubscriptionAccessForCurrentUser, enforceSubscriptionAccessForCurrentUser } from "@/lib/subscription-access";
+import { assertCompanyAdmin, enforceCompanyAdmin } from "@/lib/team-access";
 
 export async function upsertSupplier(_prevState: ActionState, formData: FormData): Promise<ActionState> {
   await enforceSubscriptionAccessForCurrentUser();
+  await enforceCompanyAdmin();
 
   const supabase = await createClient();
   const {
@@ -48,6 +50,7 @@ export async function upsertSupplier(_prevState: ActionState, formData: FormData
 
 export async function deleteSupplier(supplierId: string) {
   await assertSubscriptionAccessForCurrentUser();
+  await assertCompanyAdmin();
 
   const supabase = await createClient();
   const { error } = await supabase.from("suppliers").delete().eq("id", supplierId);

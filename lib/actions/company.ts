@@ -5,9 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/actions/auth";
 import { WHATSAPP_TEMPLATE_LABELS, type WhatsAppTemplateKey } from "@/lib/whatsapp";
 import { enforceSubscriptionAccessForCurrentUser } from "@/lib/subscription-access";
+import { enforceCompanyAdmin } from "@/lib/team-access";
 
 export async function updateCompanySettings(_prevState: ActionState, formData: FormData): Promise<ActionState> {
   await enforceSubscriptionAccessForCurrentUser();
+  await enforceCompanyAdmin();
 
   const supabase = await createClient();
   const {
@@ -52,6 +54,7 @@ export async function updateCompanySettings(_prevState: ActionState, formData: F
 
 export async function updateWhatsAppTemplates(_prevState: ActionState, formData: FormData): Promise<ActionState> {
   await enforceSubscriptionAccessForCurrentUser();
+  await enforceCompanyAdmin();
 
   const supabase = await createClient();
   const {

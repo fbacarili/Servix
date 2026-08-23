@@ -867,6 +867,7 @@ export type Database = {
         Returns: string
       }
       get_my_company_id: { Args: never; Returns: string }
+      is_company_admin: { Args: never; Returns: boolean }
       is_platform_admin: { Args: never; Returns: boolean }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }

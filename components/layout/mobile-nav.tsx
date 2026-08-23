@@ -5,8 +5,17 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
+import type { UserRole } from "@/types/domain";
 
-export function MobileNav({ title, variant }: { title: string; variant: "tenant" | "admin" }) {
+export function MobileNav({
+  title,
+  variant,
+  userRole,
+}: {
+  title: string;
+  variant: "tenant" | "admin";
+  userRole?: UserRole;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -40,7 +49,7 @@ export function MobileNav({ title, variant }: { title: string; variant: "tenant"
           </SheetClose>
         </SheetHeader>
         <div className="mt-4">
-          <SidebarNav variant={variant} onNavigate={() => setOpen(false)} />
+          <SidebarNav variant={variant} userRole={userRole} onNavigate={() => setOpen(false)} />
         </div>
       </SheetContent>
     </Sheet>

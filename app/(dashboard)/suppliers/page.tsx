@@ -4,8 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { SupplierDialog } from "@/components/suppliers/supplier-dialog";
 import { DeleteSupplierButton } from "@/components/suppliers/delete-supplier-button";
+import { enforceCompanyAdmin } from "@/lib/team-access";
 
 export default async function SuppliersPage() {
+  await enforceCompanyAdmin();
+
   const supabase = await createClient();
   const { data: suppliers } = await supabase.from("suppliers").select("*").order("name");
 

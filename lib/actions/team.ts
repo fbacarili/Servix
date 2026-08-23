@@ -5,16 +5,23 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ActionState } from "@/lib/actions/auth";
 import { assertSubscriptionAccessForCurrentUser, enforceSubscriptionAccessForCurrentUser } from "@/lib/subscription-access";
+import { assertCompanyAdmin, enforceCompanyAdmin } from "@/lib/team-access";
+import { isUserRole } from "@/types/domain";
 
-export async function inviteTechnician(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+export async function inviteTeamMember(_prevState: ActionState, formData: FormData): Promise<ActionState> {
   await enforceSubscriptionAccessForCurrentUser();
+  await enforceCompanyAdmin();
 
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
+  const role = String(formData.get("role") ?? "");
 
   if (!email) {
     return { error: "Ingresá un email." };
+  }
+  if (!isUserRole(role)) {
+    return { error: "Elegí un rol válido." };
   }
 
   const supabase = await createClient();
@@ -35,7 +42,7 @@ export async function inviteTechnician(_prevState: ActionState, formData: FormDa
   const { error: insertError } = await supabase.from("company_invites").insert({
     company_id: profile.company_id,
     email,
-    role: "technician",
+    role,
     invited_by: user.id,
   });
 
@@ -59,6 +66,7 @@ export async function inviteTechnician(_prevState: ActionState, formData: FormDa
 
 export async function cancelInvite(inviteId: string) {
   await assertSubscriptionAccessForCurrentUser();
+  await assertCompanyAdmin();
 
   const supabase = await createClient();
   await supabase.from("company_invites").delete().eq("id", inviteId);

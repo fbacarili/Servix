@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { InviteForm } from "@/components/team/invite-form";
 import { CancelInviteButton } from "@/components/team/cancel-invite-button";
 import { USER_ROLE_LABELS, type UserRole } from "@/types/domain";
+import { enforceCompanyAdmin } from "@/lib/team-access";
 
 export default async function TeamPage() {
   const supabase = await createClient();
@@ -16,6 +17,8 @@ export default async function TeamPage() {
   if (!user) {
     redirect("/login");
   }
+
+  await enforceCompanyAdmin();
 
   const { data: profile } = await supabase.from("profiles").select("company_id").eq("id", user.id).single();
 
@@ -39,7 +42,7 @@ export default async function TeamPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Invitar técnico</CardTitle>
+          <CardTitle>Invitar miembro</CardTitle>
         </CardHeader>
         <CardContent>
           <InviteForm />

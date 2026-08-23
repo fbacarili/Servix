@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatARS } from "@/lib/money";
 import { getCurrentMonthParam, getDateRange, getMonthRange } from "@/lib/date-range";
+import { enforceCompanyAdmin } from "@/lib/team-access";
 import { Plus } from "lucide-react";
 
 async function getCounts() {
@@ -57,6 +58,8 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
+  await enforceCompanyAdmin();
+
   const { month } = await searchParams;
   const monthParam = month || getCurrentMonthParam();
 

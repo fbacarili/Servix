@@ -4,12 +4,15 @@ import { CashFilters } from "@/components/cash/cash-filters";
 import { formatARS } from "@/lib/money";
 import { getDateRange, isCashRange, type CashRange } from "@/lib/date-range";
 import { PAYMENT_METHOD_LABELS, type PaymentMethod } from "@/types/domain";
+import { enforceCompanyAdmin } from "@/lib/team-access";
 
 export default async function CashPage({
   searchParams,
 }: {
   searchParams: Promise<{ range?: string; from?: string; to?: string }>;
 }) {
+  await enforceCompanyAdmin();
+
   const { range: rangeParam, from: fromParam, to: toParam } = await searchParams;
   const range: CashRange = rangeParam && isCashRange(rangeParam) ? rangeParam : "today";
   const { from, to } = getDateRange(range, fromParam, toParam);

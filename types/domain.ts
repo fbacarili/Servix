@@ -77,6 +77,10 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
   technician: "Técnico",
 };
 
+export function isUserRole(value: string): value is UserRole {
+  return value in USER_ROLE_LABELS;
+}
+
 // Categorías del sistema sembradas en la migración inicial. El formulario de
 // "Nueva reparación" usa este mapa fijo para decidir qué campos mostrar según
 // la categoría — decisión tomada para evitar un motor de formularios dinámico

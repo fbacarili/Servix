@@ -26,13 +26,13 @@ export function AppShell({
           </span>
           <span className="truncate text-lg font-semibold">{companyName}</span>
         </div>
-        <SidebarNav variant="tenant" />
+        <SidebarNav variant="tenant" userRole={role} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between bg-sidebar px-4 text-sidebar-foreground md:bg-background md:text-foreground md:border-b">
           <div className="flex items-center gap-2 md:hidden">
-            <MobileNav title={companyName} variant="tenant" />
+            <MobileNav title={companyName} variant="tenant" userRole={role} />
             <Link href="/" className="flex items-center gap-2 font-semibold">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
                 S
