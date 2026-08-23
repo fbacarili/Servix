@@ -122,3 +122,22 @@ export const PAYMENT_PROVIDER_LABELS: Record<PaymentProvider, string> = {
   MERCADOPAGO: "Mercado Pago",
   STRIPE: "Stripe",
 };
+
+// Estado "de vidriera" para el panel admin: a diferencia de SubscriptionStatus
+// (100% manual), esto SÍ se recalcula en base a la fecha — para que el admin
+// vea "vencida"/"próxima a vencer" aunque `status` todavía diga ACTIVE. Nunca
+// se guarda en la base, se computa al leer (ver lib/subscription-display.ts).
+export type SubscriptionDisplayStatus = "TRIAL" | "ACTIVE" | "EXPIRING_SOON" | "EXPIRED" | "SUSPENDED" | "CANCELLED";
+
+export const SUBSCRIPTION_DISPLAY_LABELS: Record<SubscriptionDisplayStatus, string> = {
+  TRIAL: "Prueba",
+  ACTIVE: "Activa",
+  EXPIRING_SOON: "Próxima a vencer",
+  EXPIRED: "Vencida",
+  SUSPENDED: "Suspendida",
+  CANCELLED: "Cancelada",
+};
+
+export function isSubscriptionDisplayStatus(value: string): value is SubscriptionDisplayStatus {
+  return value in SUBSCRIPTION_DISPLAY_LABELS;
+}
