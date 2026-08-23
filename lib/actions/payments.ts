@@ -3,8 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/actions/auth";
+import { assertSubscriptionAccessForCurrentUser, enforceSubscriptionAccessForCurrentUser } from "@/lib/subscription-access";
 
 export async function createPayment(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+  await enforceSubscriptionAccessForCurrentUser();
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -58,6 +61,8 @@ export async function createPayment(_prevState: ActionState, formData: FormData)
 }
 
 export async function deletePayment(paymentId: string, repairId: string) {
+  await assertSubscriptionAccessForCurrentUser();
+
   const supabase = await createClient();
   const { error } = await supabase.from("payments").delete().eq("id", paymentId);
 

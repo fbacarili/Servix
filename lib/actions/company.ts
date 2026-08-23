@@ -4,8 +4,11 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/actions/auth";
 import { WHATSAPP_TEMPLATE_LABELS, type WhatsAppTemplateKey } from "@/lib/whatsapp";
+import { enforceSubscriptionAccessForCurrentUser } from "@/lib/subscription-access";
 
 export async function updateCompanySettings(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+  await enforceSubscriptionAccessForCurrentUser();
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -48,6 +51,8 @@ export async function updateCompanySettings(_prevState: ActionState, formData: F
 }
 
 export async function updateWhatsAppTemplates(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+  await enforceSubscriptionAccessForCurrentUser();
+
   const supabase = await createClient();
   const {
     data: { user },

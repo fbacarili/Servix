@@ -4,8 +4,11 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ActionState } from "@/lib/actions/auth";
+import { assertSubscriptionAccessForCurrentUser, enforceSubscriptionAccessForCurrentUser } from "@/lib/subscription-access";
 
 export async function inviteTechnician(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+  await enforceSubscriptionAccessForCurrentUser();
+
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
@@ -55,6 +58,8 @@ export async function inviteTechnician(_prevState: ActionState, formData: FormDa
 }
 
 export async function cancelInvite(inviteId: string) {
+  await assertSubscriptionAccessForCurrentUser();
+
   const supabase = await createClient();
   await supabase.from("company_invites").delete().eq("id", inviteId);
   revalidatePath("/team");

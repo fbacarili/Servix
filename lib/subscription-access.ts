@@ -77,3 +77,47 @@ export async function enforceSubscriptionAccess(companyId: string, isPlatformAdm
 export async function enforceSubscriptionAccessForCompany(companyId: string): Promise<void> {
   await enforceSubscriptionAccess(companyId, await checkIsPlatformAdmin());
 }
+
+// Resuelve el acceso del usuario autenticado actual sin requerir que quien
+// llama ya conozca su company_id — pensado para Server Actions, que se
+// pueden invocar directamente (no solo a través de una página que ya haya
+// redirigido). get_my_company_id() es la misma función SECURITY DEFINER que
+// ya usan las políticas RLS, así que no hace falta pasar por "profiles" a
+// mano.
+async function resolveCurrentUserAccess(): Promise<SubscriptionAccessResult> {
+  if (await checkIsPlatformAdmin()) return { allowed: true };
+
+  const supabase = await createClient();
+  const { data: companyId } = await supabase.rpc("get_my_company_id");
+  if (!companyId) return { allowed: false, reason: "NO_SUBSCRIPTION" };
+
+  const { data: subscription } = await supabase
+    .from("subscriptions")
+    .select("status, current_period_end, trial_ends_at, grace_period_days")
+    .eq("company_id", companyId)
+    .maybeSingle();
+
+  return getSubscriptionAccess(subscription);
+}
+
+// Para Server Actions ligadas a un <form action={...}> vía useActionState
+// (mismo patrón que signIn/signUp, que ya redirigen así): si el acceso está
+// bloqueado, redirige a /suspended en vez de devolver un ActionState.
+export async function enforceSubscriptionAccessForCurrentUser(): Promise<void> {
+  const access = await resolveCurrentUserAccess();
+  if (!access.allowed) {
+    redirect(`/suspended?reason=${access.reason}`);
+  }
+}
+
+// Para Server Actions invocadas de forma imperativa (botones de borrar,
+// cambios de estado) que ya manejan sus propios errores con throw — acá
+// redirigir sería inconsistente con cómo esas funciones se llaman desde el
+// cliente, así que en su lugar se lanza un error como cualquier otra
+// validación de esas mismas funciones.
+export async function assertSubscriptionAccessForCurrentUser(): Promise<void> {
+  const access = await resolveCurrentUserAccess();
+  if (!access.allowed) {
+    throw new Error("Tu cuenta no tiene acceso activo. Contactá a Servix para regularizar tu situación.");
+  }
+}

@@ -3,8 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/actions/auth";
+import { assertSubscriptionAccessForCurrentUser, enforceSubscriptionAccessForCurrentUser } from "@/lib/subscription-access";
 
 export async function upsertRepairItem(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+  await enforceSubscriptionAccessForCurrentUser();
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -86,6 +89,8 @@ export async function upsertRepairItem(_prevState: ActionState, formData: FormDa
 }
 
 export async function deleteRepairItem(itemId: string, repairId: string) {
+  await assertSubscriptionAccessForCurrentUser();
+
   const supabase = await createClient();
   const { error } = await supabase.from("repair_items").delete().eq("id", itemId);
 
@@ -97,6 +102,8 @@ export async function deleteRepairItem(itemId: string, repairId: string) {
 }
 
 export async function updateRepairProfit(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+  await enforceSubscriptionAccessForCurrentUser();
+
   const repairId = String(formData.get("repairId") ?? "").trim();
   const profitAmount = Number(formData.get("profitAmount") ?? "0");
 

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { REPAIR_STATUS_TRANSITIONS, isRepairStatus, type RepairStatus } from "@/types/domain";
 import type { ActionState } from "@/lib/actions/auth";
+import { assertSubscriptionAccessForCurrentUser, enforceSubscriptionAccessForCurrentUser } from "@/lib/subscription-access";
 
 export async function searchCustomers(query: string) {
   const trimmed = query.trim();
@@ -33,6 +34,8 @@ export async function searchCustomers(query: string) {
 }
 
 export async function createRepair(_prevState: ActionState, formData: FormData): Promise<ActionState> {
+  await enforceSubscriptionAccessForCurrentUser();
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -124,6 +127,8 @@ export async function createRepair(_prevState: ActionState, formData: FormData):
 }
 
 export async function updateRepairStatus(repairId: string, currentStatus: string, newStatus: string) {
+  await assertSubscriptionAccessForCurrentUser();
+
   if (!isRepairStatus(currentStatus) || !isRepairStatus(newStatus)) {
     throw new Error("Estado inválido.");
   }
