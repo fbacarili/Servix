@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/layout/app-shell";
 import { checkIsPlatformAdmin } from "@/lib/platform-admin";
+import { enforceSubscriptionAccess } from "@/lib/subscription-access";
 import type { UserRole } from "@/types/domain";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -28,6 +29,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     supabase.from("companies").select("name").eq("id", profile.company_id).single(),
     checkIsPlatformAdmin(),
   ]);
+
+  // Bloqueo del lado del servidor: se ejecuta acá (Server Component, no se
+  // puede saltear desde el cliente) para toda la sección tenant-facing de la
+  // app. Las dos páginas de impresión que viven fuera de este grupo de rutas
+  // (app/repairs/[id]/ticket y .../receipt) hacen su propio chequeo.
+  await enforceSubscriptionAccess(profile.company_id, isPlatformAdmin);
 
   return (
     <AppShell

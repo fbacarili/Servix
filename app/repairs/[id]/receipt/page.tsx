@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "@/components/repairs/print-button";
+import { enforceSubscriptionAccessForCompany } from "@/lib/subscription-access";
 import { formatARS } from "@/lib/money";
 import { DELIVERY_TYPE_LABELS, PAYMENT_METHOD_LABELS, type DeliveryType, type PaymentMethod } from "@/types/domain";
 
@@ -31,6 +32,8 @@ export default async function RepairReceiptPage({ params }: { params: Promise<{ 
   if (!repair) {
     notFound();
   }
+
+  await enforceSubscriptionAccessForCompany(repair.company_id);
 
   const { data: delivery } = await supabase.from("deliveries").select("*").eq("repair_id", id).maybeSingle();
 

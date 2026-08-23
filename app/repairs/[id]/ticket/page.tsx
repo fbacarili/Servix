@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "@/components/repairs/print-button";
+import { enforceSubscriptionAccessForCompany } from "@/lib/subscription-access";
 
 function Row({ label, value, full }: { label: string; value?: string | null; full?: boolean }) {
   if (!value) return null;
@@ -30,6 +31,8 @@ export default async function RepairTicketPage({ params }: { params: Promise<{ i
   if (!repair) {
     notFound();
   }
+
+  await enforceSubscriptionAccessForCompany(repair.company_id);
 
   const { data: company } = await supabase.from("companies").select("*").eq("id", repair.company_id).single();
 
