@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SettingsForm } from "@/components/settings/settings-form";
+import { LogoForm } from "@/components/settings/logo-form";
 import { WhatsAppTemplatesForm } from "@/components/settings/whatsapp-templates-form";
 import { getWhatsAppTemplates } from "@/lib/whatsapp";
 import { enforceCompanyAdmin } from "@/lib/team-access";
@@ -36,6 +37,15 @@ export default async function SettingsPage() {
         </CardHeader>
         <CardContent>
           <SettingsForm company={company} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Logo</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LogoForm logoUrl={company.logo_url} />
         </CardContent>
       </Card>
 

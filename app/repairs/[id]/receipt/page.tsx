@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "@/components/repairs/print-button";
+import { PrintHeader } from "@/components/repairs/print-header";
 import { enforceSubscriptionAccessForCompany } from "@/lib/subscription-access";
 import { formatARS } from "@/lib/money";
 import { DELIVERY_TYPE_LABELS, PAYMENT_METHOD_LABELS, type DeliveryType, type PaymentMethod } from "@/types/domain";
@@ -58,23 +59,21 @@ export default async function RepairReceiptPage({ params }: { params: Promise<{ 
   const paymentMethods = Array.from(new Set((payments ?? []).map((payment) => payment.payment_method as PaymentMethod)));
 
   return (
-    <div className="mx-auto max-w-2xl p-6 print:p-0">
+    <div className="mx-auto max-w-2xl p-6 print:max-w-none print:p-0">
       <PrintButton />
 
-      <div className="space-y-6 rounded-lg border p-8 text-sm print:border-0 print:p-0 print:text-black">
-        <header className="flex items-start justify-between border-b pb-4">
-          <div>
-            <h1 className="text-xl font-semibold">{company?.trade_name || company?.name}</h1>
-            {company?.address && <p className="text-muted-foreground">{company.address}</p>}
-            {company?.phone && <p className="text-muted-foreground">Tel: {company.phone}</p>}
-          </div>
-          <div className="text-right">
-            <p className="text-lg font-bold">{repair.order_number}</p>
-            <p className="text-muted-foreground">
-              Entrega: {new Date(delivery.delivered_at).toLocaleDateString("es-AR")}
-            </p>
-          </div>
-        </header>
+      <div className="space-y-6 rounded-lg border p-8 text-sm print:space-y-8 print:border-0 print:p-0 print:text-base print:text-black">
+        <PrintHeader
+          company={company}
+          right={
+            <>
+              <p className="text-lg font-bold print:text-xl">{repair.order_number}</p>
+              <p className="text-muted-foreground">
+                Entrega: {new Date(delivery.delivered_at).toLocaleDateString("es-AR")}
+              </p>
+            </>
+          }
+        />
 
         <section>
           <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Cliente</h2>
