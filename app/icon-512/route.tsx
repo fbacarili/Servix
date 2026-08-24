@@ -1,5 +1,5 @@
 import { renderAppIcon } from "@/lib/app-icon";
 
-export function GET() {
-  return renderAppIcon(512);
+export async function GET() {
+  return await renderAppIcon(512);
 }

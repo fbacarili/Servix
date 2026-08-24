@@ -7,13 +7,15 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Gestión integral de servicios técnicos",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
+    // Antes quedaba en blanco — remanente de antes del rediseño grafito
+    // (Fase de estética). Se alinea con theme_color para que el splash
+    // screen de Android no haga un flash blanco antes de cargar la app.
+    background_color: "#171717",
     theme_color: "#171717",
     lang: "es-AR",
     icons: [
       { src: "/icon-192", sizes: "192x192", type: "image/png" },
       { src: "/icon-512", sizes: "512x512", type: "image/png" },
-      { src: "/icon-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
