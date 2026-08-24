@@ -70,6 +70,51 @@ export async function signOut() {
   redirect("/login");
 }
 
+// Se llama desde /invite/accept una vez que el navegador ya estableció la
+// sesión temporal del link de invitación (ver components/auth/accept-invite-form.tsx
+// — esa parte tiene que ser client-side porque Supabase manda los tokens en
+// el fragmento de la URL, que nunca llega al servidor). Acá, ya autenticado,
+// se define la contraseña real (el usuario invitado nunca tuvo una) y recién
+// entonces se lo asocia a la empresa.
+export async function setPasswordAndAcceptInvite(
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+  if (password.length < 8) {
+    return { error: "La contraseña debe tener al menos 8 caracteres." };
+  }
+  if (password !== confirmPassword) {
+    return { error: "Las contraseñas no coinciden." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "El enlace de invitación no es válido o ya expiró. Pedí que te reenvíen la invitación." };
+  }
+
+  const { error: passwordError } = await supabase.auth.updateUser({ password });
+  if (passwordError) {
+    return { error: passwordError.message };
+  }
+
+  const { error: acceptError } = await supabase.rpc("accept_company_invite");
+  // Si ya se había aceptado en un envío anterior (doble clic, recarga), no
+  // es un error real — la contraseña ya quedó configurada, que es lo que
+  // importa acá.
+  if (acceptError && !acceptError.message.includes("ya pertenece a una empresa")) {
+    return { error: acceptError.message };
+  }
+
+  redirect("/");
+}
+
 export async function completeOnboarding(_prevState: ActionState, formData: FormData): Promise<ActionState> {
   const companyName = String(formData.get("companyName") ?? "").trim();
   const fullName = String(formData.get("fullName") ?? "").trim();
